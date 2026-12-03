@@ -31,6 +31,26 @@
       </span>
     </p>
 
+    <!-- 东线剖面：缺项补采回执 + 核定段采用闭环 -->
+    <ProfileSupplementPanel v-if="meta.key === 'profile_section'" />
+
+    <!-- 地层台账：从原补查单续办材料交回/核对/验样 -->
+    <SupplementWorkflow v-if="meta.key === 'stratum_layer'" />
+
+    <!-- 补采施工单模块：原单材料闭环工作台 -->
+    <SupplementWorkflow v-if="meta.key === 'supplement_order'" />
+
+    <!-- 材料交回登记模块：提示登记入口在原补查单 -->
+    <div v-if="meta.key === 'material_return'" class="dashboard-section material-hint">
+      <h3>现场材料交回登记</h3>
+      <p>
+        交回登记按原补查单保存实际样品号与采样区间；请在
+        <RouterLink to="/supplement_order">补采施工单</RouterLink>
+        或 <RouterLink to="/stratum_layer">地层划分详情的原补查单</RouterLink>
+        中办理交回、接件核对与审核验样。本页清单与通用登记同样写入材料交回台账。
+      </p>
+    </div>
+
     <!-- 钻孔进度看板 (borehole_record 专属) -->
     <div v-if="meta.key === 'borehole_record'" class="dashboard-section">
       <h3>钻孔进度看板</h3>
@@ -141,7 +161,7 @@
 
     <!-- 记录详情/联动弹窗 -->
     <div v-if="selectedRow" class="modal-backdrop" data-testid="detail-modal">
-      <div class="modal wide-modal">
+      <div class="modal wide-modal" :class="{ 'extra-wide': meta.key === 'stratum_layer' }">
         <h3>{{ meta.entity }}详情 — {{ selectedRow[meta.fields[0]] }}</h3>
         <div class="detail-grid">
           <div v-for="field in meta.fields" :key="field" class="detail-field">
@@ -158,6 +178,12 @@
             </span>
           </div>
         </div>
+        <!-- 地层详情上的原补查单：材料交回登记/核对/验样续办 -->
+        <SupplementWorkflow
+          v-if="meta.key === 'stratum_layer'"
+          :key="`stratum-supplement-${selectedRow.id}`"
+          :stratum-id="Number(selectedRow.id)"
+        />
         <button class="btn" type="button" @click="selectedRow = null; rowCrossChain = null">关闭</button>
       </div>
     </div>
@@ -188,6 +214,8 @@
 <script setup lang="ts">
 import { toRef } from 'vue'
 import { useWorkbench } from '@/composables/useWorkbench'
+import ProfileSupplementPanel from '@/components/ProfileSupplementPanel.vue'
+import SupplementWorkflow from '@/components/SupplementWorkflow.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const moduleKeyRef = toRef(props, 'moduleKey')
@@ -199,7 +227,7 @@ const {
   stats, statusSummary, boreholeProgress, stratumVisualData,
   testLinkageData, statusBadge,
   resetFilters, exportRows, openCreate, submitCreate,
-  runAction, loadCrossSummary, rowClick,
+  runAction, loadCrossSummary, rowClick, reload,
 } = useWorkbench(moduleKeyRef)
 </script>
 
@@ -242,6 +270,9 @@ const {
 .child-tag { padding: 2px 8px; background: #dbeafe; border-radius: 10px; font-size: 11px; color: #1e40af; }
 
 .wide-modal { max-width: 640px; }
+.modal.extra-wide { max-width: 1040px; }
+.material-hint p { margin: 6px 0 0; font-size: 13px; color: #475569; line-height: 1.7; }
+.material-hint a { color: var(--brand, #1f6feb); font-weight: 600; }
 .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
 .detail-field { display: flex; flex-direction: column; }
 .detail-field label { font-size: 11px; color: #9ca3af; }

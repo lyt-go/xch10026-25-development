@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.services.base import BaseModuleService
+from app.services.supplement import independent_review_stratum, stratum_supplement_bundle
 from app.store import store
 
 
@@ -14,9 +15,28 @@ class StratumLayerService(BaseModuleService):
     ACTION_HOLD = None
     LIST_FIELDS = ["所属钻孔", "层序编号", "层底深度", "岩土名称", "颜色描述", "包含物", "记录人", "备注说明"]
     REQUIRED_FIELDS = ["所属钻孔", "层序编号", "层底深度"]
-    STATUS_ORDER = ["待划分", "已划分", "已复核", "有争议"]
-    ACTION_RULES = {"确认分层": "已划分", "提交复核": "已复核", "标记争议": "有争议"}
-    NEGATIVE_ACTIONS = []
+    STATUS_ORDER = ["待划分", "已划分", "已复核", "有争议", "已撤回", "已补报"]
+    ACTION_RULES = {"确认分层": "已划分", "提交复核": "已复核", "标记争议": "有争议",
+                    "独立复核通过": "已复核"}
+    NEGATIVE_ACTIONS: list[str] = []
+
+    def _run_action(self, entry_id: int, action: str, context: dict[str, Any] | None = None):
+        # 补报层段的独立复核：写入“独立复核”核定方式并回连原补查单。
+        if action == "独立复核通过":
+            try:
+                row = independent_review_stratum(entry_id, context or {})
+            except Exception as exc:  # WorkflowError 等业务错误
+                return None, str(exc), {"ok": False}
+            return row, f"层段 {row.get('层序编号')} 已通过独立复核", {"data": {"stratum": row}}
+        return super()._run_action(entry_id, action, context)
+
+    def supplement_bundle(self, stratum_id: int) -> dict[str, Any]:
+        """地层详情上的原补查单：关联施工单、交回记录与已收/未收样品。"""
+        return stratum_supplement_bundle(stratum_id)
+
+    def independent_review(self, stratum_id: int, payload: dict[str, Any]) -> dict[str, Any]:
+        with store.edit(self.MODULE):
+            return independent_review_stratum(stratum_id, payload)
 
     def _check_cross_constraint(
         self, entry: dict[str, Any], action: str, target: str

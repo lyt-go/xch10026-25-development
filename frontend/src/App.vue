@@ -7,6 +7,9 @@
           {{ item.label }}
         </RouterLink>
       </nav>
+      <div class="nav-hint">
+        <p>补采闭环：剖面缺段 → 补采回执 → 施工单领单/取样 → 材料交回 → 接件核对 → 地层续办验样 → 回到原剖面提交。</p>
+      </div>
     </aside>
     <main class="app-main">
       <header class="app-head">
@@ -18,5 +21,17 @@
 </template>
 
 <script setup lang="ts">
-const navItems = [{ label: "运营概览", path: "/" }, { label: "项目登记", path: "/project_register" }, { label: "钻孔记录", path: "/borehole_record" }, { label: "地层划分", path: "/stratum_layer" }, { label: "土样采集", path: "/soil_sample" }, { label: "室内试验", path: "/lab_test" }, { label: "原位测试", path: "/in_situ_test" }, { label: "岩样鉴定", path: "/rock_sample" }, { label: "水文观测", path: "/groundwater_obs" }, { label: "钻探日志", path: "/drilling_log" }, { label: "测绘布点", path: "/survey_point" }, { label: "剖面图编绘", path: "/profile_section" }, { label: "承载力分析", path: "/bearing_capacity" }, { label: "物探测试", path: "/seismic_survey" }, { label: "参数统计", path: "/parameter_stat" }, { label: "勘察报告", path: "/survey_report" }, { label: "质量审查", path: "/quality_check" }, { label: "仪器标定", path: "/equipment_calib" }, { label: "数据归档", path: "/data_archive" }]
+const navItems = [{ label: "运营概览", path: "/" }, { label: "项目登记", path: "/project_register" }, { label: "钻孔记录", path: "/borehole_record" }, { label: "地层划分", path: "/stratum_layer" }, { label: "土样采集", path: "/soil_sample" }, { label: "室内试验", path: "/lab_test" }, { label: "原位测试", path: "/in_situ_test" }, { label: "岩样鉴定", path: "/rock_sample" }, { label: "水文观测", path: "/groundwater_obs" }, { label: "钻探日志", path: "/drilling_log" }, { label: "测绘布点", path: "/survey_point" }, { label: "剖面图编绘", path: "/profile_section" }, { label: "层段补采申请", path: "/supplement_apply" }, { label: "补采施工单", path: "/supplement_order" }, { label: "材料交回登记", path: "/material_return" }, { label: "承载力分析", path: "/bearing_capacity" }, { label: "物探测试", path: "/seismic_survey" }, { label: "参数统计", path: "/parameter_stat" }, { label: "勘察报告", path: "/survey_report" }, { label: "质量审查", path: "/quality_check" }, { label: "仪器标定", path: "/equipment_calib" }, { label: "数据归档", path: "/data_archive" }]
 </script>
+
+<style scoped>
+.nav-hint {
+  margin-top: 18px;
+  padding: 10px 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 14%);
+  color: #b9d2c6;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.nav-hint p { margin: 0; }
+</style>

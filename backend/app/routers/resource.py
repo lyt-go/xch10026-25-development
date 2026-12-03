@@ -109,8 +109,24 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
-    return ActionResult(ok=entry is not None, message=message, entry=entry)
+    context = dict(payload.context or {})
+    # 兼容把领域参数平铺在动作体中的调用方式。
+    for key, value in (payload.model_extra or {}).items():
+        context.setdefault(key, value)
+    outcome = service.run_action(
+        entry_id, payload.action.strip(), context=context
+    )
+    if isinstance(outcome, tuple) and len(outcome) == 3:
+        entry, message, extra = outcome
+    else:
+        entry, message = outcome
+        extra = {}
+    return ActionResult(
+        ok=bool(extra.get("ok", entry is not None)),
+        message=message,
+        entry=entry,
+        data=extra.get("data"),
+    )
 
 
 # ---- 跨模块增强端点 ----
